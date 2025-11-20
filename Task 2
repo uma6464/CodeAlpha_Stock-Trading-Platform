@@ -1,0 +1,140 @@
+import java.util.*;
+
+class Stock {
+    String symbol;
+    double price;
+
+    Stock(String symbol, double price) {
+        this.symbol = symbol;
+        this.price = price;
+    }
+}
+
+class Portfolio {
+    HashMap<String, Integer> holdings = new HashMap<>();
+    double balance;
+
+    Portfolio(double balance) {
+        this.balance = balance;
+    }
+
+    void buyStock(String symbol, int qty, double price) {
+        double cost = qty * price;
+        if (cost > balance) {
+            System.out.println("❌ Not enough balance!");
+            return;
+        }
+        balance -= cost;
+        holdings.put(symbol, holdings.getOrDefault(symbol, 0) + qty);
+        System.out.println("✔ Bought " + qty + " shares of " + symbol);
+    }
+
+    void sellStock(String symbol, int qty, double price) {
+        if (!holdings.containsKey(symbol) || holdings.get(symbol) < qty) {
+            System.out.println("❌ You don't have enough shares!");
+            return;
+        }
+        double earning = qty * price;
+        balance += earning;
+        holdings.put(symbol, holdings.get(symbol) - qty);
+        System.out.println("✔ Sold " + qty + " shares of " + symbol);
+    }
+
+    void showPortfolio(Map<String, Stock> market) {
+        System.out.println("\n------ YOUR PORTFOLIO ------");
+        System.out.println("Balance: ₹" + balance);
+
+        if (holdings.isEmpty()) {
+            System.out.println("Portfolio is Empty!");
+            return;
+        }
+
+        double totalValue = 0;
+        for (String symbol : holdings.keySet()) {
+            int qty = holdings.get(symbol);
+            double currentPrice = market.get(symbol).price;
+            double value = qty * currentPrice;
+            totalValue += value;
+
+            System.out.println(symbol + " | Qty: " + qty + " | Value: ₹" + value);
+        }
+
+        System.out.println("Total Portfolio Value: ₹" + totalValue);
+        System.out.println("-----------------------------\n");
+    }
+}
+
+public class StockTradingApp {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        // Market / Stocks (Simulated)
+        Map<String, Stock> market = new HashMap<>();
+        market.put("TCS", new Stock("TCS", 3650));
+        market.put("INFY", new Stock("INFY", 1540));
+        market.put("HDFC", new Stock("HDFC", 1620));
+
+        Portfolio portfolio = new Portfolio(10000);  // initial balance
+
+        while (true) {
+            System.out.println("\n📈 STOCK TRADING PLATFORM");
+            System.out.println("1. View Market Prices");
+            System.out.println("2. Buy Stock");
+            System.out.println("3. Sell Stock");
+            System.out.println("4. View Portfolio");
+            System.out.println("5. Exit");
+            System.out.print("Choose option: ");
+            int choice = sc.nextInt();
+
+            switch (choice) {
+                case 1:
+                    System.out.println("\n------ MARKET DATA ------");
+                    for (Stock s : market.values()) {
+                        System.out.println(s.symbol + " | Price: ₹" + s.price);
+                    }
+                    break;
+
+                case 2:
+                    System.out.print("Enter Stock Symbol: ");
+                    String buySymbol = sc.next().toUpperCase();
+
+                    if (!market.containsKey(buySymbol)) {
+                        System.out.println("Invalid Stock!");
+                        break;
+                    }
+
+                    System.out.print("Enter Quantity: ");
+                    int buyQty = sc.nextInt();
+
+                    portfolio.buyStock(buySymbol, buyQty, market.get(buySymbol).price);
+                    break;
+
+                case 3:
+                    System.out.print("Enter Stock Symbol: ");
+                    String sellSymbol = sc.next().toUpperCase();
+
+                    if (!market.containsKey(sellSymbol)) {
+                        System.out.println("Invalid Stock!");
+                        break;
+                    }
+
+                    System.out.print("Enter Quantity: ");
+                    int sellQty = sc.nextInt();
+
+                    portfolio.sellStock(sellSymbol, sellQty, market.get(sellSymbol).price);
+                    break;
+
+                case 4:
+                    portfolio.showPortfolio(market);
+                    break;
+
+                case 5:
+                    System.out.println("Exiting... Thank you!");
+                    return;
+
+                default:
+                    System.out.println("Invalid Choice!");
+            }
+        }
+    }
+}
